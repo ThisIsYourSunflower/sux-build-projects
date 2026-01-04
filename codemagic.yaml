@@ -1,35 +1,19 @@
+# 修复版：使用可用的 Xcode 版本
 workflows:
   ios-workflow:
-    name: iOS Release Build
+    name: "iOS Build"
     
-    # 环境设置
+    # 关键修复：移除 Xcode 版本指定或用正确的版本
     environment:
-      flutter: "stable"  # 使用稳定版
-      xcode: "15.0"      # 指定 Xcode 版本
+      flutter: "stable"  # 让 Codemagic 自动选择兼容的 Xcode
     
-    # 构建脚本（只需这几步）
     scripts:
-      - name: "安装依赖"
-        script: |
-          flutter clean
-          flutter pub get
-          cd ios && pod install
-      
-      - name: "构建 iOS"
-        script: |
-          flutter build ios --release
-      
-      - name: "生成 IPA"
-        script: |
-          cd ios
-          xcode-project build-ipa --workspace "Runner.xcworkspace" --scheme "Runner"
+      - flutter clean
+      - flutter pub get
+      - cd ios && pod install
+      - flutter build ios --release --no-codesign
+      - xcode-project use-profiles
+      - xcode-project build-ipa --workspace "ios/Runner.xcworkspace" --scheme "Runner"
     
-    # 输出 IPA 文件
     artifacts:
       - build/ios/ipa/*.ipa
-    
-    # 可选：完成后发邮件通知
-    publishing:
-      email:
-        recipients:
-          - "你的邮箱@example.com"
